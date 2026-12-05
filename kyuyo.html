@@ -478,5 +478,118 @@ footer a{color:#bfe3f7;}
 })();
 
 </script>
+<script>
+/*ibs-tools-measure-v1 2026-12-04 計測の穴の是正（正田指示・管制室発注）。足すだけ＝既存の計測は書き換えない。(1)ページ上の全部の電話リンクのタップ→tel_click（既存の仕組みが送る箇所は送らない） (2)電話番号のコピー→tel_copy (3)最初の流入元を端末に1回だけ保存し、以後のイベントに first_source／first_medium／first_campaign／first_landing を付ける。押した場所の名前＝祖先の data-ibs-area →既存のid→横の欄は sidebar →それ以外は body。個人を識別する情報は保存しない・送らない*/
+(function(){
+if(window.__ibsMeasure14)return;window.__ibsMeasure14=1;
+
+/* ===== 設定（ここだけ直せば動きが変わる） ===== */
+var CFG={
+  hosts:['ibsgroupjp.github.io'],                 /* 動かすホスト（編集画面・手元のファイルでは動かさない） */
+  nums:['0120100299','0284633883'], /* コピーを数える番号（数字だけ） */
+  areaAttr:'data-ibs-area',         /* 押した場所の目印（ブロックの作り手が外側の要素に付ける） */
+  areas:[],                  /* 目印が無い時に id で決める場所 */
+  sidebar:null,              /* 横の欄の入れ物（この中の電話は sidebar） */
+  key:'ibs_first_touch_v1'          /* 最初の流入元の保存名 */
+};
+var ok=false,hn=location.hostname;
+for(var i=0;i<CFG.hosts.length;i++){if(hn.indexOf(CFG.hosts[i])>=0)ok=true;}
+if(!ok||!/^https?:$/.test(location.protocol))return;
+
+/* ===== 共通 ===== */
+function send(n,p){try{if(typeof gtag==='function')gtag('event',n,p);}catch(e){}}
+function qs(k){try{var m=new RegExp('[?&]'+k+'=([^&#]*)').exec(location.search);return m?decodeURIComponent(m[1].replace(/\+/g,' ')).slice(0,100):'';}catch(e){return '';}}
+function hostOf(u){try{return u?new URL(u).hostname:'';}catch(e){return '';}}
+function digits(s){return String(s||'').replace(/[\uFF10-\uFF19]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248);}).replace(/[^0-9]/g,'');}
+function label(a){var t=(a.textContent||'').replace(/\s+/g,' ').replace(/^[\u25B6\u260E\uD83D\uDCDE\s]+/,'').trim();if(!t)t=a.getAttribute('aria-label')||a.getAttribute('title')||('('+(a.className||'icon')+')');return String(t).slice(0,100);}
+
+/* ===== 最初の流入元（端末に1回だけ保存。入れるのは 参照元・メディア・キャンペーン・広告クリックの有無・参照元のホスト名・最初の着地パス・日時 だけ） ===== */
+function firstTouch(){
+  var ft=null;
+  try{ft=JSON.parse(localStorage.getItem(CFG.key)||'null');}catch(e){}
+  if(ft&&ft.s)return ft;
+  var rh=hostOf(document.referrer),us=qs('utm_source'),um=qs('utm_medium'),uc=qs('utm_campaign');
+  var g=(qs('gclid')||qs('gbraid')||qs('wbraid'))?1:0,fb=qs('fbclid')?1:0,emb=false,s,m;
+  try{emb=window.self!==window.top;}catch(e){emb=true;}
+  if(us){s=us;m=um||'(not set)';}
+  else if(g){s='google';m='cpc';}
+  else if(fb){s='facebook';m='(fbclid)';}
+  else if(!rh){s='(direct)';m='(none)';}
+  else if(rh===hn){s='(internal)';m='(none)';}
+  else{s=rh;m=emb?'embed':(/(^|\.)(google|yahoo|bing|duckduckgo)\./.test(rh)?'organic':'referral');}
+  var lp=location.pathname;try{lp=decodeURIComponent(lp);}catch(e){}
+  ft={s:String(s).slice(0,100),m:String(m).slice(0,100),c:String(uc||'(not set)').slice(0,100),g:g,r:rh.slice(0,100),l:lp.slice(0,100),t:new Date().toISOString().slice(0,16)};
+  try{localStorage.setItem(CFG.key,JSON.stringify(ft));}catch(e){}
+  return ft;
+}
+var FT=firstTouch();
+var FP={first_source:FT.s,first_medium:FT.m,first_campaign:FT.c,first_landing:FT.l};
+function withFirst(p){for(var k in FP){if(FP.hasOwnProperty(k))p[k]=FP[k];}return p;}
+/* 既存の仕組みが送るイベント（form_submit・tel_click・generate_lead など）にも同じ4つを付ける。既存のコードは書き換えず、送信の入口（gtag）で下の名前のイベントにだけ足す。失敗したら何も足さずに元のまま送る */
+var EVS={tel_click:1,tel_copy:1,form_submit:1,generate_lead:1,booking_click:1,next_step_click:1,contact_click:1,hub_to_lp_click:1};
+try{
+  var og=window.gtag;
+  if(typeof og==='function'&&!og.__ibsFirst){
+    var ng=function(){
+      var a=Array.prototype.slice.call(arguments);
+      try{
+        if(a[0]==='event'&&EVS[a[1]]===1){
+          var p=(a[2]&&typeof a[2]==='object')?a[2]:{};
+          for(var k in FP){if(FP.hasOwnProperty(k)&&p[k]===undefined)p[k]=FP[k];}
+          a[2]=p;
+        }
+      }catch(e){}
+      return og.apply(window,a);
+    };
+    ng.__ibsFirst=1;window.gtag=ng;
+  }
+}catch(e){}
+
+/* ===== 電話タップ：ドキュメント全体でクリックを拾う（後から差し込まれるブロックも拾える） ===== */
+function area(a){
+  var el=a.closest('['+CFG.areaAttr+']');
+  if(el){var v=String(el.getAttribute(CFG.areaAttr)||'').replace(/\s+/g,'');if(v)return v.slice(0,40);}
+  for(var i=0;i<CFG.areas.length;i++){try{if(a.closest(CFG.areas[i][0]))return CFG.areas[i][1];}catch(e){}}
+  try{if(CFG.sidebar&&a.closest(CFG.sidebar))return 'sidebar';}catch(e){}   /* 横の欄（入れ物で判定。部品の番号には縛らない） */
+  return 'body';
+}
+/* 既存の仕組みが同じクリックで tel_click を送る箇所＝ここでは送らない（二重にしない） */
+function already(a){
+  if(a.id==='ibsTel')return true;                                  /* 下部の帯（6/16） */
+  if(a.closest('#ibs-sp-bar'))return true;                         /* スマホ下部の固定帯（v13） */
+  if(a.__ibsV12_tel||a.__ibsTel)return true;                       /* 3ボタン行（v12）・401kのLP */
+  if(String(a.getAttribute('onclick')||'').indexOf('tel_click')>=0)return true; /* ボタン自身が送る物（1画面目） */
+  return false;
+}
+var lastA=null,lastT=0;
+document.addEventListener('click',function(ev){
+  try{
+    var t=ev.target;if(!t||!t.closest)return;
+    var a=t.closest('a[href]');if(!a)return;
+    var h=a.getAttribute('href')||'';if(!/^tel:/i.test(h))return;
+    if(already(a))return;
+    var now=Date.now();if(lastA===a&&now-lastT<700)return;lastA=a;lastT=now;
+    send('tel_click',withFirst({page_path:location.pathname,source:area(a),link_label:label(a),tel_number:digits(h.slice(4)),page_location:location.href}));
+  }catch(e){}
+},true);
+
+/* ===== 番号のコピー：選んだ文字に電話番号が入っていたら tel_copy（PCで番号を見て手でかける人の手がかり） ===== */
+var lastC='',lastCT=0;
+document.addEventListener('copy',function(){
+  try{
+    var s=digits(String(window.getSelection?window.getSelection():''));if(!s)return;
+    for(var i=0;i<CFG.nums.length;i++){
+      if(s.indexOf(CFG.nums[i])>=0){
+        var now=Date.now();if(lastC===CFG.nums[i]&&now-lastCT<2000)return;lastC=CFG.nums[i];lastCT=now;
+        send('tel_copy',withFirst({page_path:location.pathname,tel_number:CFG.nums[i],page_location:location.href}));
+        return;
+      }
+    }
+  }catch(e){}
+},true);
+
+})();
+</script>
+<!-- build 20261204 計測の穴の是正: 電話タップ tel_click・番号コピー tel_copy・最初の流入元 first_* を追加（上の script 1つ）。既存の GA4・フォーム・料金ロジックは不変。 -->
 </body>
 </html>
