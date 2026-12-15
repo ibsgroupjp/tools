@@ -93,7 +93,7 @@
   table.ex-t td.hi{background:#eaf7fe;font-weight:800;color:var(--blue-d);}
   .spot{background:#fbf7ee;border:1px solid #e8dcb8;border-radius:9px;padding:10px 13px;margin-top:14px;font-size:12px;}
   .spot b{color:var(--warn);}
-  .spot .si{display:flex;justify-content:space-between;padding:2px 0;}
+  .spot .si{display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:baseline;padding:2px 0;} .spot .si b{display:contents;} .spot .si .sn{grid-column:1/-1;text-align:right;font-weight:400;font-size:11px;}
   .dcnote{background:#f7fcff;border:1px dashed #b9e4fa;border-radius:9px;padding:10px 13px;margin-top:12px;font-size:12px;color:var(--sub);}
   .dcnote b{color:var(--navy);}
   .disclaimer{font-size:11px;color:var(--sub);margin-top:13px;line-height:1.55;}
@@ -214,14 +214,14 @@
         <div class="qrow">
           <div class="q">Q4. 入退社などの手続きは？<small>※規程整備は別途スポット</small></div>
           <div class="opts">
-            <label class="opt"><input type="radio" name="tetsuzuki" value="marugoto" checked><span>丸ごと任せる<br><small style="font-weight:400;">手続き顧問（3割引）</small></span></label>
+            <label class="opt"><input type="radio" name="tetsuzuki" value="marugoto" checked><span>丸ごと任せる<br><small style="font-weight:400;">手続き顧問（3割引）<br>※給与監査か<br>給与計算のご契約で</small></span></label>
             <label class="opt"><input type="radio" name="tetsuzuki" value="tsujo"><span>都度依頼<br><small style="font-weight:400;">通常顧問価格</small></span></label>
             <label class="opt"><input type="radio" name="tetsuzuki" value="jisha"><span>自社・他の社労士</span></label>
           </div>
         </div>
 
         <div class="qrow">
-          <div class="q">Q5. 給与計算・給与監査は？<small>任せると社保・雇用の手続きが"込み"に</small></div>
+          <div class="q">Q5. 給与計算・給与監査は？<small>任せると社保・雇用の手続きが割引価格に<br>（1件3,430円〜・通常顧問4,900円〜）</small></div>
           <div class="opts">
             <label class="opt"><input type="radio" name="kyuyo" value="keisan"><span>給与計算を任せる</span></label>
             <label class="opt"><input type="radio" name="kyuyo" value="kansa"><span>チェックを任せる<br><small style="font-weight:400;">給与監査</small></span></label>
@@ -274,7 +274,7 @@
       <div id="dcbox"></div>
 
       <div class="disclaimer">
-        ※ 本見積もりは月額の概算（目安）です（税別）。正式なご契約金額は、業務量・人数の確定区分・個別事情を確認のうえ面談にて確定します。<br>
+        ※ 本見積もりは月額の概算（目安）です（税別）。あわせてご提案の額も税別です。正式なご契約金額は、業務量・人数の確定区分・個別事情を確認のうえ面談にて確定します。<br>
         ※ 顧問契約＝IBSコンサルティング株式会社／給与計算・給与監査・手続き＝IBS社労士事務所での契約です。
       </div>
 
@@ -317,8 +317,8 @@ const FEE100={"fellow":[[100,74800],[110,80000],[120,82000],[130,84000],[140,860
 
 const KYUYO_BASE=4900, KEISAN_PER=990, KANSA_PER=490;
 const PROC={komon:3430, tsujo:4900, spot:9800};  // 取得/喪失 1件あたり
-const SPOT={ shugyo:'¥29,900〜', tekiyo:'¥34,900〜', hyoka:'¥880,000〜',
-  saiyohp:'¥49,900〜（IBS制作）', manual:'¥49,900〜（IBS制作）', saiyomovie:'¥49,900〜（IBS撮影）', morale:'¥49,900〜' };
+const SPOT={ shugyo:'¥29,900〜<small class="sn">（顧問先様の価格。顧問契約のない場合は¥59,800〜）</small>', tekiyo:'¥74,800〜<small class="sn">（顧問先様の価格・社保と労保の両方。顧問契約のない場合は¥149,600〜）</small>', hyoka:'¥880,000〜<small class="sn">（顧問先様も、顧問契約のない場合も同じ額）</small>',
+  saiyohp:'¥298,200〜<small class="sn">（顧問先様の価格・基本パッケージと採用LPの一式。顧問契約のない場合は¥596,400〜）</small>', manual:'¥298,000<small class="sn">（顧問先様の価格・標準＝打合せ2回・撮影1日・動画5本。顧問契約のない場合は¥596,000）</small>', saiyomovie:'¥99,400〜<small class="sn">（顧問先様の価格・動画撮影。顧問契約のない場合は¥198,800〜）</small>', morale:'¥169,800〜<small class="sn">（顧問先様の価格・紙で回答1回。1人ごとに＋1,990円。顧問契約のない場合は¥339,600〜・1人ごとに＋3,980円）</small>' };
 const SPOT_LABEL={ shugyo:'就業規則の作成・改定', tekiyo:'社保・労保の新規適用',
   hyoka:'評価・賃金制度の構築（人事パック）', saiyohp:'採用サイト（戦略求人）の制作',
   manual:'業務マニュアル動画の制作', saiyomovie:'採用動画の制作', morale:'モラールサーベイの実施' };
@@ -408,7 +408,7 @@ function calc(){
     '<th>手続き顧問<br>（丸ごと・3割引）</th><th>通常顧問<br>（都度）</th><th>スポット<br>（顧問なし）</th></tr></thead><tbody>'+
     '<tr><td class="lab">正社員（社保＋雇用）</td><td'+hc('komon')+'>¥'+yen(sei.komon)+'</td><td'+hc('tsujo')+'>¥'+yen(sei.tsujo)+'</td><td>¥'+yen(sei.spot)+'</td></tr>'+
     '<tr><td class="lab">パート（雇用のみの場合）</td><td'+hc('komon')+'>¥'+yen(par.komon)+'</td><td'+hc('tsujo')+'>¥'+yen(par.tsujo)+'</td><td>¥'+yen(par.spot)+'</td></tr>'+
-    '</tbody></table><div class="legend">※退社時も同様に発生（離職票ありは別単価）。パートが社会保険加入の場合は正社員と同額。給与計算・監査のご契約、または手続きを丸ごとお任せの場合は「手続き顧問」価格（3割引）で承ります（手続きは別料金・都度）。'+
+    '</tbody></table><div class="legend">※退社時も同様に発生（離職票ありは別単価）。パートが社会保険加入の場合は正社員と同額。給与計算・監査のご契約は「手続き顧問」価格（3割引）で承ります（手続きは別料金・都度）。'+
     (tt==='jisha'?'<br>※手続きは自社・他の社労士で対応＝当社の手続き費用はかかりません。':'')+'</div>';
   document.getElementById('exbox').innerHTML=ex;
 
