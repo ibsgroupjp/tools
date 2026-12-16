@@ -120,6 +120,21 @@
   body.gate-on #gateMsg{display:block;background:#fff8e8;border:1.5px dashed var(--gold);border-radius:10px;padding:20px 16px;text-align:center;color:#9a6a12;font-size:13px;font-weight:700;line-height:1.6;}
   .btn.submit{background:var(--gold);color:#3a2c06;} .btn.dl{background:#eef3f8;color:var(--blue-d);}
   .thanks{background:#e7f6ed;border:1px solid #b6e0c4;color:#1f7a4d;border-radius:10px;padding:12px 14px;margin-bottom:12px;font-size:13px;font-weight:700;}
+  /* 2026-12-15 身元の確かめ：必須の印・入力の誤りの字・見えない欄 */
+  .lead .pf label .req{display:inline-block;margin-left:6px;padding:0 6px;border-radius:9px;background:#c0392b;color:#fff;font-size:10px;font-weight:700;line-height:16px;vertical-align:1px;}
+  .lead .pf .fh{font-size:11px;color:var(--sub);line-height:1.4;}
+  .lead .pf .ferr{display:none;font-size:12.5px;font-weight:700;color:#b3261e;line-height:1.45;}
+  .lead .pf.bad .ferr{display:block;}
+  .lead .pf.bad input{border-color:#b3261e;background:#fff6f5;}
+  @media (max-width:420px){.lead{grid-template-columns:1fr;}}
+  body.gate-on #gateMsg{text-wrap:balance;}
+  .lead .leadnote{display:none;grid-column:1 / -1;background:#fff1f0;border:1px solid #e0a39c;border-radius:8px;padding:8px 10px;color:#b3261e;font-size:12.5px;font-weight:700;line-height:1.6;}
+  .lead .leadnote.on{display:block;}
+  .lead .leadnote a{color:inherit;}
+  .suberr{display:none;margin-top:14px;background:#fff1f0;border:1.5px solid #e0a39c;border-radius:10px;padding:10px 14px;color:#b3261e;font-size:13px;font-weight:700;line-height:1.6;}
+  .suberr.on{display:block;}
+  .suberr a{color:inherit;}
+  .ibs-hpot{position:absolute!important;left:-9999px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important;}
   @media print{
     body{background:#fff;font-size:11px;}
     .no-print{display:none!important;}
@@ -161,10 +176,11 @@
         <h2><span class="num">1</span>お客様情報・人数</h2>
         <p class="hint">お名前・ご連絡先は帳票に記載し、追ってのご連絡に使わせていただきます。</p>
         <div class="lead">
-          <div class="pf full"><label>会社名</label><input type="text" id="company" placeholder="例）株式会社○○"></div>
-          <div class="pf"><label>ご担当者名</label><input type="text" id="person" placeholder="例）山田 太郎"></div>
-          <div class="pf"><label>電話番号</label><input type="text" id="tel" placeholder="例）0284-00-0000"></div>
-          <div class="pf full"><label>メールアドレス</label><input type="text" id="mail" placeholder="例）info@example.co.jp"></div>
+          <div class="pf full" id="pf_company"><label for="company">会社名・屋号<span class="req">必須</span></label><input type="text" id="company" placeholder="例）株式会社○○" autocomplete="organization" aria-required="true" aria-describedby="hint_company err_company"><span class="fh" id="hint_company">屋号のない個人事業主の方は「個人事業主」、これから起業の方は「起業準備中」とご記入ください。</span><span class="ferr" id="err_company"></span></div>
+          <div class="pf" id="pf_person"><label for="person">ご担当者名<span class="req">必須</span></label><input type="text" id="person" placeholder="例）山田 太郎" autocomplete="name" aria-required="true" aria-describedby="err_person"><span class="ferr" id="err_person"></span></div>
+          <div class="pf" id="pf_tel"><label for="tel">電話番号<span class="req">必須</span></label><input type="tel" id="tel" inputmode="tel" placeholder="例）0284-00-0000" autocomplete="tel" aria-required="true" aria-describedby="err_tel"><span class="ferr" id="err_tel"></span></div>
+          <div class="pf full" id="pf_mail"><label for="mail">メールアドレス<span class="req">必須</span></label><input type="email" id="mail" inputmode="email" placeholder="例）info@example.co.jp" autocomplete="email" aria-required="true" aria-describedby="err_mail"><span class="ferr" id="err_mail"></span></div>
+          <div class="leadnote no-print" id="leadNote" role="status"></div>
         </div>
         <div class="subh">従業員人数（種別ごと）</div>
         <div class="ppl">
@@ -258,7 +274,7 @@
       </div>
       <div class="custinfo" id="custinfo" style="margin-bottom:10px;"></div>
 
-      <div id="gateMsg">下記の「お客様情報」（会社名・ご担当者名・お電話番号またはメール）をご入力のうえ、<br>下の <b>［📨 この内容で結果を見る（送信）］</b> を押すと、概算お見積もりが表示されます。</div>
+      <div id="gateMsg">「お客様情報・人数」の4項目（会社名・屋号、ご担当者名、電話番号、メールアドレス）をご入力のうえ、下の <b>［📨 この内容で結果を見る（送信）］</b> を押すと、概算お見積もりが表示されます。</div>
       <div id="resultInner">
       <div id="thanks" class="thanks no-print" style="display:none;">送信ありがとうございました。内容をIBS担当にお送りしました。後ほどご連絡いたします。概算結果はご入力のメールアドレスにもお送りしました。下記が概算のお見積もりです。</div>
       <div class="reco-banner">
@@ -290,6 +306,8 @@
 
   </div>
 
+  <div class="ibs-hpot" aria-hidden="true"><label for="ibs_kakunin_x">この欄は入力しないでください</label><input type="text" id="ibs_kakunin_x" name="ibs_kakunin_x" tabindex="-1" autocomplete="off" value=""></div>
+  <div class="suberr no-print" id="submitErr" role="alert"></div>
   <div class="btnbar no-print">
     <button class="btn submit" id="btnSubmit" onclick="submitQuote()" style="display:none;">📨 この内容で結果を見る（送信）</button>
     <button class="btn print" onclick="window.print()" style="display:none">🖨 印刷／PDFで保存</button>
@@ -439,7 +457,136 @@ function calc(){
 var submitted=false;
 function gmode(){var m=document.querySelector('input[name="mode"]:checked');return 'self';}
 function applyGate(){ var self=(gmode()==='self'); document.body.classList.toggle('gate-on', self && !submitted); document.getElementById('btnSubmit').style.display=(self && !submitted)?'block':'none'; }
-function contactOK(){ return (document.getElementById('tel').value.trim()||document.getElementById('mail').value.trim()); }
+/* ===== 2026-12-15 身元の確かめ：会社名・屋号、ご担当者名、電話番号、メールアドレスは4つとも必須。形が通らない時は、送信も結果の表示もしない ===== */
+var T0=Date.now(), MIN_MS=5000, triedSubmit=false, subKind='';
+function nz(s){ s=String(s==null?'':s); try{ if(s.normalize) s=s.normalize('NFKC'); }catch(e){} return s.replace(/[\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/g,'').replace(/\s+/g,' ').trim(); }
+var RE_LETTER; try{ RE_LETTER=new RegExp('\\p{L}','u'); }catch(e){ RE_LETTER=/[A-Za-z\u00C0-\u024F\u0370-\u03FF\u0400-\u04FF\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF]/; }
+var RE_KANJI=/[\u3400-\u9FFF\uF900-\uFAFF]/;
+var DUMMY=['test','テスト','てすと','tesuto','sample','サンプル','さんぷる','dummy','ダミー','だみー','なし','無し','ない','無い','匿名','名無し','ななし','不明','未定','hoge','hogehoge','fuga','asdf','asdfg','asdfgh','qwerty','xxx','abcd','abcde','あいうえお','aiueo','none','null','n/a','無','仮','某','謎','誰','名','私','俺','僕','嘘','偽','秘','他','別','空'];
+function chkName(raw){
+  var s=nz(raw).replace(/ /g,''); if(!s) return 'empty';
+  var a=Array.from?Array.from(s):s.split('');
+  if(!RE_LETTER.test(s)) return 'bad';
+  if(a.length<2 && !RE_KANJI.test(s)) return 'bad';            /* 1文字は漢字だけ通す（林・凛 など） */
+  var same=true; for(var i=1;i<a.length;i++){ if(a[i]!==a[0]){ same=false; break; } }
+  if(a.length>=3 && same) return 'bad';                        /* 同じ字が3つ以上 */
+  if(a.length===2 && same && !/[\u3041-\u3096\u30A1-\u30FA\u3400-\u9FFF\uF900-\uFAFF]/.test(a[0])) return 'bad';   /* 同じ字2つは、かな・漢字だけ通す（ココ・なな） */
+  if(DUMMY.indexOf(s.toLowerCase())>=0) return 'bad';
+  if(/[○〇◯●×✕*]{2,}/.test(s)) return 'bad';
+  return '';
+}
+function telDigits(raw){
+  var s=nz(raw).replace(/^\+81[\s\-]*(\(0\))?[\s\-]*0?/,'0').replace(/[\s\-\u2010-\u2015\u2212\u30FC.()]/g,'');
+  return /^\d+$/.test(s)?s:null;
+}
+function seqRun(t){ var up=1,dn=1,best=1; for(var j=1;j<t.length;j++){ var a=+t.charAt(j-1), b=+t.charAt(j); up=(b===a+1)?up+1:1; dn=(b===a-1)?dn+1:1; if(up>best)best=up; if(dn>best)best=dn; } return best; }
+function chkTel(raw){
+  if(!nz(raw)) return 'empty';
+  var d=telDigits(raw); if(d===null) return 'len';
+  var fixed=/^0[1-9]\d{8}$/.test(d) && !/^0[56789]0/.test(d);  /* 市外局番からの10桁（0120・0570を含む） */
+  var mobile=/^0[56789]0\d{8}$/.test(d);                       /* 携帯・IP電話・0800の11桁 */
+  if(!fixed && !mobile) return 'len';
+  if(d==='0120100299'||d==='0284633883') return 'bad';         /* IBSの番号 */
+  var sub8=(d.length===11 || /^0[36]/.test(d));                /* 下8桁が市外局番を含まない番号（携帯など・03・06） */
+  var tail=d.slice(-8), u={}, n=0; for(var i=0;i<tail.length;i++){ if(!u[tail.charAt(i)]){ u[tail.charAt(i)]=1; n++; } }
+  if(sub8 && n<=2) return 'bad';                               /* 同じ数字の並び（1111-2222・1212-1212 など） */
+  if(/(\d)\1{5}/.test(sub8?tail:d.slice(-7))) return 'bad';    /* 同じ数字が6つ続く（0000-00 など）。市外局番の数字は数えない */
+  if(seqRun(tail)>=7 || seqRun(d.slice(-6))>=6) return 'bad';  /* 連番（1234-5678・9876-5432・下6桁が12-3456 など）。市外局番や090は数えない */
+  return '';
+}
+function fmtTel(raw){   /* 数字だけで入れた番号は、区切りを入れて送る（表で先頭の0が落ちないように）。区切りを入れて打った番号は入れたまま */
+  var t=nz(raw).replace(/[\u2010-\u2015\u2212\u30FC]/g,'-'), d=telDigits(raw); if(!d) return t;
+  if(!(/^\d+$/.test(t) || t.charAt(0)==='+')) return t;
+  if(/^0800\d{7}$/.test(d)) return d.slice(0,4)+'-'+d.slice(4,7)+'-'+d.slice(7);
+  if(/^0[56789]0\d{8}$/.test(d)) return d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7);
+  if(/^(0120|0570)\d{6}$/.test(d)) return d.slice(0,4)+'-'+d.slice(4,7)+'-'+d.slice(7);
+  if(/^0[36]\d{8}$/.test(d)) return d.slice(0,2)+'-'+d.slice(2,6)+'-'+d.slice(6);
+  if(/^0\d{9}$/.test(d)) return d.slice(0,6)+'-'+d.slice(6);   /* 市外局番の桁数は決められないので、下4桁の前だけ区切る */
+  return (t.charAt(0)==='+')?d:t;
+}
+function chkMail(raw){
+  var s=nz(raw); if(!s) return 'empty';
+  if(!/^[A-Za-z0-9.!#$%&'*+\/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\.[A-Za-z]{2,}$/.test(s)) return 'form';
+  var p=s.toLowerCase().split('@'), loc=p[0], dom=p[1];
+  if(/(^|\.)(example|test|sample|dummy|hoge|invalid|localhost)\.[a-z.]+$/.test(dom)) return 'bad';
+  if(['aaa.com','aaa.jp','aaa.co.jp','xxx.com','xxx.jp','a.com','aa.com'].indexOf(dom)>=0) return 'bad';
+  if(loc.length>=3 && /^(.)\1+$/.test(loc)) return 'bad';
+  if(DUMMY.indexOf(loc)>=0 || loc==='abc') return 'bad';
+  return '';
+}
+var FLABEL={company:'会社名・屋号',person:'ご担当者名',tel:'電話番号',mail:'メールアドレス'};
+var EMSG={
+  company:{empty:'会社名・屋号をご入力ください。',bad:'会社名・屋号を、名称でご入力ください。屋号のない方は「個人事業主」、起業前の方は「起業準備中」とご記入ください。'},
+  person:{empty:'ご担当者名をご入力ください。',bad:'ご担当者名は、姓と名（例：山田 太郎）でご入力ください。'},
+  tel:{empty:'電話番号をご入力ください。',len:'市外局番からの10桁、または携帯電話の11桁を、数字とハイフンでご入力ください。',bad:'日中つながる電話番号をご入力ください。'},
+  mail:{empty:'メールアドレスをご入力ください。',form:'メールアドレスの形をご確認ください（例：info@example.co.jp）。',bad:'受信できるメールアドレスをご入力ください。'}
+};
+var TELNOTE='ご入力の番号・アドレスに誤りがない場合は、お電話（IBSグループ <a href="tel:0120100299">0120-100-299</a>）でお問い合わせください。';
+function fieldCheck(){
+  function v(id){ return document.getElementById(id).value; }
+  return { company:chkName(v('company')), person:chkName(v('person')), tel:chkTel(v('tel')), mail:chkMail(v('mail')) };
+}
+function ph(){ try{ if(!window.ResizeObserver && typeof postHeight==='function') setTimeout(postHeight,0); }catch(e){} }
+function setBox(id,html){ var e=document.getElementById(id); if(!e) return; html=html||''; if(e._ibsHtml!==html){ e.innerHTML=html; e._ibsHtml=html; } e.classList.toggle('on', !!html); }
+function showFieldErrors(r){
+  var bad=[];
+  ['company','person','tel','mail'].forEach(function(k){
+    var pf=document.getElementById('pf_'+k), er=document.getElementById('err_'+k), inp=document.getElementById(k), code=r[k];
+    var msg=code?(EMSG[k][code]||EMSG[k].bad):'';
+    if(code){ bad.push(k); pf.classList.add('bad'); inp.setAttribute('aria-invalid','true'); }
+    else{ pf.classList.remove('bad'); inp.removeAttribute('aria-invalid'); }
+    if(er.textContent!==msg) er.textContent=msg;
+  });
+  setBox('leadNote', (r.tel==='bad'||r.mail==='bad')?TELNOTE:'');   /* 本物の番号・アドレスなのに通らなかった人の道。欄のすぐ下に出す */
+  ph();
+  return bad;
+}
+function subErrText(r,bad){ return 'ご入力をご確認ください：'+bad.map(function(k){return FLABEL[k];}).join('、')+'。'+((r.tel==='bad'||r.mail==='bad')?'<br>'+TELNOTE:''); }
+function setSubErr(html,kind){ setBox('submitErr',html); subKind=html?(kind||'other'):''; ph(); }
+function leadOK(){
+  if(submitted) return false;                                  /* 送信は1回だけ */
+  triedSubmit=true;
+  var chk=fieldCheck(), bad=showFieldErrors(chk);
+  if(bad.length){
+    setSubErr(subErrText(chk,bad),'fields');
+    var f=document.getElementById(bad[0]); try{ f.scrollIntoView({behavior:'smooth',block:'center'}); f.focus({preventScroll:true}); }catch(e){}
+    return false;
+  }
+  var hp=document.getElementById('ibs_kakunin_x');
+  if(hp && hp.value){ setSubErr('送信できませんでした。お手数ですが、お電話（IBSグループ <a href="tel:0120100299">0120-100-299</a>）でお問い合わせください。'); return false; }
+  if(Date.now()-T0<MIN_MS){ setSubErr('ご入力内容をご確認のうえ、もう一度ボタンを押してください。'); return false; }
+  setSubErr('');
+  return true;
+}
+function recheckLead(){
+  if(!triedSubmit || submitted) return;
+  var r=fieldCheck(), bad=showFieldErrors(r);
+  if(!bad.length) setSubErr('');
+  else if(subKind==='fields') setSubErr(subErrText(r,bad),'fields');   /* 直した欄は、ボタンの上の案内からも消す */
+}
+document.addEventListener('input',recheckLead);
+document.addEventListener('change',recheckLead);
+/* ===== 2026-12-15 流入元と使った場所：料金ページの中（小窓）なら親から届いた物、単独のページなら自分の端末の物を、送る中身に足す。名前や連絡先はURLにも端末にも置かない ===== */
+function srcInfo(){
+  function qp(k){ try{ var m=new RegExp('[?&]'+k+'=([^&#]*)').exec(location.search); return m?decodeURIComponent(m[1].replace(/\+/g,' ')).slice(0,100):''; }catch(e){ return ''; } }
+  var emb=false; try{ emb=(window.self!==window.top); }catch(e){ emb=true; }
+  var ft=null; try{ ft=JSON.parse(localStorage.getItem('ibs_first_touch_v1')||'null'); }catch(e){}
+  var o={ place:emb?'embed':'standalone' };
+  if(emb && qp('ibs_fs')){ o.first_source=qp('ibs_fs'); o.first_medium=qp('ibs_fm'); o.first_campaign=qp('ibs_fc'); o.first_landing=qp('ibs_fl'); o.first_from='parent'; }
+  else if(ft && ft.s){ o.first_source=String(ft.s).slice(0,100); o.first_medium=String(ft.m||'').slice(0,100); o.first_campaign=String(ft.c||'').slice(0,100); o.first_landing=String(ft.l||'').slice(0,100); o.first_from=emb?'self_in_embed':'self'; }
+  else{ o.first_source=''; o.first_medium=''; o.first_campaign=''; o.first_landing=''; o.first_from='none'; }
+  var own=location.pathname; try{ own=decodeURIComponent(own); }catch(e){}
+  o.page=emb?(qp('ibs_pp')||'(embed)'):own.slice(0,100);
+  o.utm_source=qp('utm_source'); o.utm_medium=qp('utm_medium'); o.utm_campaign=qp('utm_campaign'); o.utm_content=qp('utm_content'); o.utm_term=qp('utm_term');
+  o.ad_click=(qp('gclid')||qp('gbraid')||qp('wbraid'))?'google':(qp('fbclid')?'facebook':'');
+  return o;
+}
+function withSrc(p){
+  try{ p.tel=fmtTel(p.tel); p.mail=nz(p.mail); }catch(e){}
+  try{ var s=srcInfo(); for(var k in s){ if(s.hasOwnProperty(k)) p[k]=s[k]; } }catch(e){}
+  try{ p.elapsed_sec=Math.round((Date.now()-T0)/1000); p.page_build='20261215-mimoto'; }catch(e){}
+  return p;
+}
 function buildPayload(){
   var ids=['s_shugyo','s_tekiyo','s_hyoka','s_saiyohp','s_manual','s_saiyomovie','s_morale','s_dc'];
   var needs=ids.filter(function(id){return document.getElementById(id).checked;});
@@ -452,9 +599,9 @@ function buildPayload(){
     needs:needs, reco:{tier:(window.LAST||{}).recoTier,col:(window.LAST||{}).recoCol,colName:(window.LAST||{}).recoColName,monthly:(window.LAST||{}).recoMonthly} };
 }
 function submitQuote(){
-  if(!contactOK()){ alert('お電話番号またはメールアドレスをご入力ください。'); return; }
+  if(!leadOK()){ return; }
   submitted=true; applyGate();
-  var payload=buildPayload(); console.log('[見積ナビ] 送信ペイロード（MA連携用）', payload);
+  var payload=withSrc(buildPayload()); console.log('[見積ナビ] 送信ペイロード（MA連携用）', payload);
   if(typeof ENDPOINT!=='undefined' && ENDPOINT){
     fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)}).catch(function(err){console.warn('送信エラー',err);});
   }
@@ -593,5 +740,6 @@ document.addEventListener('copy',function(){
 <!-- build 20261204 計測の穴の是正: 電話タップ tel_click・番号コピー tel_copy・最初の流入元 first_* を追加（上の script 1つ）。既存の GA4・フォーム・料金ロジックは不変。 -->
 </body>
 </html>
+<!-- build 20261215-mimoto 身元の確かめ: 会社名・屋号、ご担当者名、電話番号、メールアドレスを必須にし、電話の桁・同じ数字の並び・連番とメールの形を確かめる。通らない時は送信も結果の表示もしない。見えない欄と送信までの秒数で機械の投稿に備える。送る中身に流入元と使った場所を足す。料金の表・計算・送信先・GA4は不変。 -->
 <!-- build 20261024 料金表ver.1.27準拠: サポート顧問の各区分+1,000円・3名未満は5,000円引き（4,800のまま）・社労士ありの区分（31～40名21,800/41～50名22,800/51～70名23,800/71～99名24,800）・100名以上のサポート別紙（社労士なし/あり）を更新・顧問人数の端数は切り上げ。フェロー/パートナー/給与/手続き/送信先/GA4は不変。 -->
 <!-- build 20261021 電話のタップ発信: 結果欄の 0120-100-299 を a[href="tel:0120100299"] に（表記・主体は不変。FAX/固定番号は対象外）。GA4・料金ロジック・送信先は不変。 -->
