@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<!-- Google tag (gtag.js)｜2026-10-20 見積ナビの計測。/price/ に埋め込まれている時は page_view を送らない（診断フォームと同じ作り）。送信は常に generate_lead -->
+<!-- Google tag (gtag.js)｜2026-10-20 見積ナビの計測。/price/ に埋め込まれている時は page_view を送らない（診断フォームと同じ作り）。送信の印 generate_lead は、単独で開いた時はここから、埋め込みの時は親のページから送る（2026-12-16：埋め込みの中では GA4 の Cookie が書けず届かないため、親のページへ合図だけ送る） -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-77H76CX7YF"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-77H76CX7YF',{send_page_view:window.self===window.top});</script>
 <title>IBS 見積ナビ｜顧問プラン診断＆概算見積もり</title>
@@ -584,7 +584,7 @@ function srcInfo(){
 function withSrc(p){
   try{ p.tel=fmtTel(p.tel); p.mail=nz(p.mail); }catch(e){}
   try{ var s=srcInfo(); for(var k in s){ if(s.hasOwnProperty(k)) p[k]=s[k]; } }catch(e){}
-  try{ p.elapsed_sec=Math.round((Date.now()-T0)/1000); p.page_build='20261215-mimoto'; }catch(e){}
+  try{ p.elapsed_sec=Math.round((Date.now()-T0)/1000); p.page_build='20261216-oya-aizu'; }catch(e){}
   return p;
 }
 function buildPayload(){
@@ -598,6 +598,8 @@ function buildPayload(){
     answers:{kanyo:vR('kanyo'),hiyo:vR('hiyo'),mendan:vR('mendan'),tetsuzuki:vR('tetsuzuki'),kyuyo:vR('kyuyo')},
     needs:needs, reco:{tier:(window.LAST||{}).recoTier,col:(window.LAST||{}).recoCol,colName:(window.LAST||{}).recoColName,monthly:(window.LAST||{}).recoMonthly} };
 }
+/* 2026-12-16 親のページへ送る合図の番号。ページを開くごとに1つ。親はこの番号を1回しか数えない */
+var LEAD_ID=''; try{ LEAD_ID=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10); }catch(e){ LEAD_ID='x'; }
 function submitQuote(){
   if(!leadOK()){ return; }
   submitted=true; applyGate();
@@ -605,7 +607,16 @@ function submitQuote(){
   if(typeof ENDPOINT!=='undefined' && ENDPOINT){
     fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)}).catch(function(err){console.warn('送信エラー',err);});
   }
-  try{ if(typeof gtag==='function'){ gtag('event','generate_lead',{lead_magnet:'quote-navi',method:'quote_navi',value:1}); } }catch(e){}
+  /* 2026-12-16 送信の印。単独で開いた時は今までどおり、ここから GA4 へ送る。
+     料金ページなどに埋め込まれている時は、この枠の中では GA4 の Cookie が書けず印が届かないので、
+     「送信できた」の合図だけを親のページへ送り、親のページの計測が generate_lead を1回送る。
+     合図の中身は、印と1回きりの番号だけ。名前・連絡先・人数・金額は入れない */
+  var embLead=false; try{ embLead=(window.self!==window.top); }catch(e){ embLead=true; }
+  if(embLead){
+    try{ parent.postMessage({ibsQuoteLead:1,id:LEAD_ID},'*'); }catch(e){}
+  }else{
+    try{ if(typeof gtag==='function'){ gtag('event','generate_lead',{lead_magnet:'quote-navi',method:'quote_navi',value:1}); } }catch(e){}
+  }
   var ty=document.getElementById('thanks'); if(ty) ty.style.display='block';
   document.getElementById('result').scrollIntoView({behavior:'smooth',block:'start'});
 }
