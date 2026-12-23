@@ -398,8 +398,14 @@
   function showTop(msg){ topErr.textContent = msg; topErr.style.display = 'block'; postH(); }
   function reset(msg){ sent = false; btn.disabled = false; btn.textContent = '再送信する'; showTop(msg); }
   function success(mail, eid){
+    // 埋め込み（別サイトの枠の中）では GA4 の Cookie が書けず印が届かないため、親のページへ合図だけ送り、親が generate_lead を1回出す。単独で開いた時は今までどおり自分で出す（build 20261216）
+    var embLead = false; try{ embLead = (window.self !== window.top); }catch(e){ embLead = true; }
+    if(embLead){
+      try{ parent.postMessage({ ibsShindanLead:1, id:String(eid), m:MAGNET }, '*'); }catch(e){}
+    } else {
     try{ if(typeof gtag === 'function'){ gtag('event','generate_lead',{ lead_magnet:MAGNET, method:'shindan_form', value:1 }); }
          else { (window.dataLayer = window.dataLayer || []).push({ event:'generate_lead', lead_magnet:MAGNET, method:'shindan_form' }); } }catch(e){}
+    }
     try{ if(typeof fbq === 'function'){ fbq('track','Lead',{ content_name:MAGNET }, { eventID: eid }); } }catch(e){}
     document.getElementById('shThMail').textContent = mail;
     document.getElementById('shWrap').classList.add('done');
@@ -581,3 +587,4 @@ document.addEventListener('copy',function(){
 <!-- build 20260728 Meta Pixel実装: fbevents.jsローダ＋fbq('init','27630244613253987')を<head>のGA4直後に追加。PageViewはwindow.self===window.topのときのみ（母艦親ページに同一Pixelが在る＝二重計上回避・実測済）。noscript版の1px imgは非搭載（iframe自動リサイズ保護）。既存のfbq('track','Lead',…,{eventID:eid})とeid生成・GA4・フォーム機能・ENDPOINT・他3診断は不変。 -->
 <!-- build 20261106 診断2本の表示名を改名（正田裁定11/06）: kyuyo-rakuraku title→給与計算・総務丸投げ診断／keiei-kenshin title→社労士委託替え診断／joseikin-rakuraku title・eyebrow→かんたん助成金診断／saiyo-rakuraku title→かんたん採用診断。識別子?m=・GAS・欄名は不変 -->
 <!-- build 20261031 流入元の引継ぎ: hidden欄 utm_source/utm_medium/utm_campaign/utm_content/utm_term/gclid/fbclid を追加し、①自分のURL→②iframe時は親URL（document.referrer）→③空 の順で解決して入れる（①は②で上書きしない）。payload の既存欄名は不変（追加キー utm_content/utm_term/gclid/fbclid/utm_from は生JSONにのみ残る）。GA4/Pixel/ENDPOINT/同意/設問は不変。 -->
+<!-- build 20261216 埋め込みの送信の印: 送信成功の時、埋め込み（iframe）なら親のページへ合図（postMessage ibsShindanLead・番号と ?m= だけ）を送り、親の部品の受け取りの1行が generate_lead を1回出す。単独で開いた時の generate_lead・fbq Lead・フォーム・同意・ENDPOINT・送る中身は不変。 -->
