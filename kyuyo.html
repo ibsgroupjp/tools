@@ -190,6 +190,112 @@ footer a{color:#bfe3f7;}
   .photo-row{grid-template-columns:1fr;}
 }
 </style>
+<!-- ibs-area-v1 2026-12-23 県外から来た人向けの入口。URLに ?area=県の印 がある時だけ、地名の所をその県の言葉に替え、県外向けの欄を足す。印が無い時・表に無い値の時は何もしない＝今の表示のまま。料金・計算・フォーム・計測には触らない。 -->
+<style>
+/* ibs-area-v1：県外向けの時にだけ足す要素の見た目（印が無い時は、当たる要素がページに無い） */
+.kg-eyebrow{display:inline-block;background:var(--ink);color:#fff;font-size:14px;font-weight:800;border-radius:4px;padding:3px 12px;margin-bottom:10px;letter-spacing:.5px;}
+.kg-catch{margin-top:12px;font-size:21px;font-weight:800;color:var(--ink);line-height:1.5;}
+.kg-catch span{display:inline-block;background:linear-gradient(transparent 62%,#f6e3b0 62%);padding:0 2px;}
+.kg-sec h2{margin-bottom:16px;}
+.kg-sec .callout{margin-top:0;}
+.kg-mid{margin:0 0 14px;font-size:15px;}
+.kg-ibs{border-top:1px solid var(--line);}
+.kg-nb{display:inline-block;}
+@media(max-width:879px){
+  .kg-catch{font-size:18px;}
+}
+</style>
+<script>
+(function(){
+/* ===== 県の表（県を足す時は、ここに1行足すだけ。印は半角の小文字。jiku＝その県向けの軸の文の組。県だけの文にしたい時は、その行に catchText・secTitle・riyuTitle・riyu を書けば、そちらが優先。ken か jiku を書きまちがえた行は、何もしない＝今の表示のまま。足したら、その印で1回開いて見る） ===== */
+var AREAS={
+  saitama:{ken:'埼玉県',jiku:'nakami'},
+  tokyo:{ken:'東京都',jiku:'kakaku'},
+  ibaraki:{ken:'茨城県',jiku:'nakami'}
+};
+/* ===== 軸の文の組（kakaku＝価格で押す／nakami＝中身で押す）。catchText の | は折り返してよい切れ目 ===== */
+var JIKU={
+  kakaku:{
+    catchText:'都市部水準のソリューションを、|地方価格で。',
+    secTitle:'{ken}の会社様へ。この料金でお引き受けできる理由',
+    riyuTitle:'事務所は栃木県足利市。やり取りは、チャット×Zoomです',
+    riyu:'都市部に事務所を構えず、勤怠はKING OF TIME、給与はマネーフォワード クラウド給与でつなぎ、やり取りをチャット×Zoomにまとめています。だから、{ken}の会社様の給与計算も、<em>基本料4,900円＋990円×人数（税別）</em>でお引き受けできます。毎月は、勤怠を締めてご連絡いただくだけ。ご来所いただく必要はありません。'
+  },
+  nakami:{
+    catchText:'勤怠も給与も、クラウドごと。|毎月は、勤怠を締めて連絡するだけ。',
+    secTitle:'{ken}の会社様へ。距離があっても、毎月の流れは同じです',
+    riyuTitle:'事務所は栃木県足利市。やり取りは、チャット×Zoomです',
+    riyu:'勤怠はKING OF TIME、給与はマネーフォワード クラウド給与でつなぎます。ご連絡はチャット、込み入ったご相談はZoomで顔を合わせて行います。毎月は、勤怠を締めてご連絡いただくだけ。ご来所いただく必要はありません。料金は<em>基本料4,900円＋990円×人数（税別）</em>。上の料金の試算で、その場でわかります。'
+  }
+};
+var key='';
+try{var q=/[?&]area=([^&#]*)/.exec(location.search);key=q?decodeURIComponent(q[1]).toLowerCase():'';}catch(e){key='';}
+if(!key||!Object.prototype.hasOwnProperty.call(AREAS,key))return; /* 印なし・表に無い値＝何もしない（今の表示のまま） */
+var A=AREAS[key];if(!A||typeof A.ken!=='string'||!A.ken||!Object.prototype.hasOwnProperty.call(JIKU,A.jiku))return; /* 表の書きまちがい＝何もしない */
+var KEN=A.ken,J=JIKU[A.jiku];
+function pick(k){return (A[k]!==undefined)?A[k]:J[k];}
+function t(s){return String(s).replace(/\{ken\}/g,KEN);}
+
+/* ===== 県外向けの時の文（{ken} に県の名前が入る） ===== */
+var TITLE='給与計算まるごと代行｜{ken}の会社様へ｜料金がその場でわかる｜IBSグループ（栃木県足利市）';
+var EYEBROW='<div class="kg-eyebrow">{ken}の会社様へ</div>';
+var CATCH='<p class="kg-catch"><span>'+String(pick('catchText')).split('|').join('</span><span>')+'</span></p>';
+var AREA='{ken}の会社様の給与計算を、栃木県足利市のチームがお引き受けします。やり取りはチャット×Zoomです（ご来所も歓迎です）';
+var CAP='IBSプラザの相談ブース（ご相談はZoomが中心です）';
+/* 1画面目のすぐ下：距離の話（軸の文の組ごと） */
+var SEC1='<section class="alt kg-sec" id="kengai"><div class="wrap">'
+ +'<h2>'+pick('secTitle')+'</h2>'
+ +'<div class="callout"><div class="t">'+pick('riyuTitle')+'</div>'+pick('riyu')+'</div>'
+ +'</div></section>';
+/* 「クラウドごと、任せられる体制です」の欄の後：強みの欄（県外向けに共通・会社の事実を並べる欄。料金や売りの文は入れない）。DX認定の札は、主体（IBSコンサルティング株式会社）を必ず書く。ロゴは今回入れない（次の便） */
+var SEC2='<section class="kg-sec kg-ibs" id="kengai-ibs"><div class="wrap">'
+ +'<h2>はじめてIBSを知る方へ</h2>'
+ +'<p class="kg-mid">IBSグループがどんな事務所かを、事実だけで並べます。</p>'
+ +'<div class="dx-grid">'
+ +'<div class="dx-card"><div class="t"><span class="kg-nb">国の「DX認定」を取得</span><span class="kg-nb">（IBSコンサルティング株式会社）</span></div><p>IBSグループの1社、IBSコンサルティング株式会社は、経済産業省のDX認定制度の認定事業者です（認定適用日 2026年12月1日）。DXを進める準備が整っている事業者として、国の認定を受けています。</p></div>'
+ +'<div class="dx-card"><div class="t"><span class="kg-nb">全国約300の社労士事務所へ、</span><span class="kg-nb">提案ツールを提供</span></div><p>IBSが制作するスライドは、全国の社会保険労務士に使われています。同業の社会保険労務士が、全国から見学に来る事務所です。</p></div>'
+ +'<div class="dx-card"><div class="t"><span class="kg-nb">代表は、</span><span class="kg-nb">社会保険労務士会の研修講師。</span><span class="kg-nb">河出書房新社より著書あり</span></div><p>代表の正田裕之（社会保険労務士・登録番号 第09130011号）は、栃木県社会保険労務士会の支部研修で講師を務めました（2017年3月 県西支部・2020年10月 県央支部・2020年11月 県北支部）。金融機関に10年勤務した経歴があり、河出書房新社より著書があります。</p></div>'
+ +'<div class="dx-card"><div class="t"><span class="kg-nb">関与先は、</span><span class="kg-nb">グループ全体で法人約130社</span></div><p>IBSグループの創業は1995年です（社労士事務所の開業は2013年）。関与先（この1年にお取引のあった法人。スポットのご依頼を含みます）は、グループ全体で約130社です。</p></div>'
+ +'</div>'
+ +'</div></section>';
+
+/* ===== 替える所の一覧（sel＝場所／up＝そこから上へたどる入れ物／how＝替え方／open＝開始タグが読めた時点で当ててよい物） ===== */
+var RULES=[
+  {sel:'.hero-txt h1',how:'before',v:EYEBROW,open:1},
+  {sel:'.hero-txt h1',how:'after',v:CATCH,open:1},
+  {sel:'.hero-txt .area',how:'html',v:AREA},
+  {sel:'body > section',how:'before',v:SEC1,open:1},
+  {sel:'.photo-row',up:'section',how:'after',v:SEC2},
+  {sel:'.photo-row figure:nth-child(2) figcaption',how:'html',v:CAP},
+  {sel:'#name',how:'ph',v:'例）山田 太郎',open:1},
+  {sel:'#tel',how:'ph',v:'例）090-0000-0000',open:1}
+];
+/* closed＝その要素の閉じタグまで読めたか（自分か上の入れ物に、次の兄弟ができていれば読めている） */
+function closed(el){for(var n=el;n&&n!==document.documentElement;n=n.parentNode){if(n.nextSibling)return true;}return false;}
+function run(){
+  for(var i=0;i<RULES.length;i++){
+    var r=RULES[i];if(r.done)continue;
+    var el=null;try{el=document.querySelector(r.sel);if(el&&r.up)el=el.closest?el.closest(r.up):null;}catch(e){el=null;}
+    if(!el)continue;
+    if(!r.open&&document.readyState==='loading'&&!closed(el))continue; /* まだ読み込みの途中の要素は待つ */
+    r.done=1;
+    try{
+      var v=t(r.v);
+      if(r.how==='html')el.innerHTML=v;
+      else if(r.how==='before')el.insertAdjacentHTML('beforebegin',v);
+      else if(r.how==='after')el.insertAdjacentHTML('afterend',v);
+      else if(r.how==='ph')el.setAttribute('placeholder',v);
+    }catch(e){}
+  }
+}
+try{document.title=t(TITLE);}catch(e){}
+try{document.documentElement.setAttribute('data-kengai',key);}catch(e){}
+var mo=null;
+try{mo=new MutationObserver(run);mo.observe(document.documentElement,{childList:true,subtree:true});}catch(e){}
+function fin(){run();try{if(mo)mo.disconnect();}catch(e){}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fin);else fin();
+})();
+</script>
 </head>
 <body>
 
